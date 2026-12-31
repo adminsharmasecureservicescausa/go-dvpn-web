@@ -1,0 +1,27 @@
+name: Main
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version of dvpn-web'
+        required: true
+
+
+jobs:
+  publish:
+    name: 'Publishing go-dvpn-web ${{ github.event.inputs.version }}'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 'Setup Go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.17.5'
+
+      - uses: actions/checkout@v4
+
+      - name: 'Publish'
+        env:
+          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+          GIT_TAG_VERSION: ${{ github.event.inputs.version }}
+        run: go run mage.go -v ci
